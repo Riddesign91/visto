@@ -78,3 +78,665 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 20px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      margin-bottom: 16px;
+    }
+    .hidden { display: none !important; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .level-btn {
+      padding: 12px 8px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      text-align: center;
+      font-size: 0.85rem;
+    }
+    .level-btn.unlocked:hover { border-color: var(--primary); }
+    .level-btn.locked { opacity: 0.45; cursor: not-allowed; }
+    .img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #0f172a;
+      margin-bottom: 12px;
+    }
+    .img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: filter 0.35s ease, transform 0.35s ease;
+    }
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .timer-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: var(--ok);
+      transition: width 0.2s linear, background 0.2s;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--primary); }
+    .input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .hints { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .hint-box {
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: var(--bg);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      margin-top: 8px;
+    }
+    .feedback {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+    .feedback.ok { background: rgba(16, 185, 129, 0.14); border: 1px solid var(--ok); }
+    .feedback.bad { background: rgba(239, 68, 68, 0.14); border: 1px solid var(--bad); }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .progress-bar-bg {
+      width: 100%;
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-bar { height: 100%; width: 0%; background: var(--primary); transition: width 0.2s; }
+    small.muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">Visto!</div>
+      <div class="header-actions">
+        <span id="netBadge" class="badge online">Online</span>
+        <button id="soundBtn" class="btn-ghost" title="Sonido">🔊</button>
+        <button id="themeBtn" class="btn-ghost" title="Modo oscuro">🌙</button>
+      </div>
+    </header>
+
+    <!-- PANTALLA DE INICIO -->
+    <section id="homeScreen">
+      <div class="card">
+        <h2 style="margin-top:0">Adivina el rincón de Madrid</h2>
+        <p style="margin-top:0;color:var(--muted);font-size:0.92rem">
+          Escribe el nombre del lugar sin opciones múltiples. Se aceptan variantes como
+          <em>"fuencarral"</em>, <em>"calle fuencarral"</em> o <em>"calle de fuencarral"</em>.
+        </p>
+
+        <div class="grid-2" style="margin-bottom:12px">
+          <div>
+            <label style="font-size:0.85rem;font-weight:700">Dificultad</label>
+            <select id="difficultySelect" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-top:4px">
+              <option value="easy">Fácil (sin zoom, poco desenfoque)</option>
+              <option value="normal" selected>Normal (desenfoque medio)</option>
+              <option value="hard">Difícil (zoom + desenfoque alto)</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:8px">
+            <label style="display:flex;align-items:center;gap:6px;font-size:0.9rem;cursor:pointer">
+              <input type="checkbox" id="timerToggle" checked /> Con temporizador
+            </label>
+          </div>
+        </div>
+
+        <div class="row">
+          <button id="survivalBtn" class="btn-primary">Modo Súper Racha (3 vidas)</button>
+          <button id="duelBtn" class="btn-ghost">Crear Duelo 1v1</button>
+        </div>
+        <div id="duelMsg" style="margin-top:8px;font-size:0.85rem;color:var(--ok)"></div>
+      </div>
+
+      <!-- MODO OFFLINE -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <div>
+            <strong>Modo Offline (para el Metro)</strong><br />
+            <small class="muted" id="cacheStatus">Sin caché descargada todavía.</small>
+          </div>
+          <div class="row">
+            <button id="cacheBtn" class="btn-ghost">Descargar caché</button>
+            <button id="clearCacheBtn" class="btn-ghost">Limpiar</button>
+          </div>
+        </div>
+        <div class="progress-bar-bg hidden" id="cacheProgressWrap">
+          <div class="progress-bar" id="cacheProgress"></div>
+        </div>
+      </div>
+
+      <!-- NIVELES -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>Niveles (necesitas 6/10 para desbloquear)</strong>
+          <small class="muted" id="totalStats">0 desbloqueados</small>
+        </div>
+        <div id="levelsGrid" class="levels-grid"></div>
+      </div>
+    </section>
+
+    <!-- PANTALLA DE JUEGO -->
+    <section id="gameScreen" class="hidden">
+      <div class="card">
+        <div class="hud">
+          <span id="hudLevel">Nivel 1</span>
+          <span id="hudProgress">1 / 10</span>
+          <span id="hudScore">0 pts</span>
+          <span id="hudLives" class="hidden">❤️❤️❤️</span>
+        </div>
+
+        <div class="timer-bar-bg" id="timerWrap">
+          <div class="timer-bar" id="timerBar"></div>
+        </div>
+
+        <div class="img-wrap">
+          <img id="challengeImg" src="" alt="Rincón de Madrid" />
+        </div>
+
+        <div class="input-row">
+          <input type="text" id="answerInput" placeholder="Escribe el lugar..." autocomplete="off" />
+          <button id="checkBtn" class="btn-primary">Comprobar</button>
+        </div>
+
+        <div class="hints">
+          <button id="hint1Btn" class="btn-ghost" style="font-size:0.8rem;padding:6px 10px">Pista 1: Zona</button>
+          <button id="hint2Btn" class="btn-ghost" style="font-size:0.8rem;padding:6px 10px">Pista 2: Metro</button>
+          <button id="hint3Btn" class="btn-ghost" style="font-size:0.8rem;padding:6px 10px">Pista 3: Iniciales</button>
+          <button id="skipBtn" class="btn-ghost" style="font-size:0.8rem;padding:6px 10px;margin-left:auto">Saltar</button>
+        </div>
+        <div id="hintDisplay" class="hint-box hidden"></div>
+
+        <div id="feedbackBox" class="feedback hidden">
+          <div id="feedbackText"></div>
+          <div id="feedbackFact" style="margin-top:6px;font-size:0.85rem;color:var(--muted)"></div>
+          <div class="row" style="margin-top:10px">
+            <a id="mapsLink" href="#" target="_blank" rel="noopener" class="btn-ghost" style="text-decoration:none;font-size:0.85rem;padding:7px 12px">Ver en Google Maps</a>
+            <button id="nextBtn" class="btn-primary" style="margin-left:auto">Siguiente →</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="backHomeBtn" class="btn-ghost">← Volver al inicio</button>
+    </section>
+
+    <!-- PANTALLA DE RESULTADOS -->
+    <section id="resultScreen" class="hidden">
+      <div class="card" style="text-align:center">
+        <h2 id="resTitle" style="margin-top:0">¡Partida terminada!</h2>
+        <p id="resSummary" style="font-size:1.1rem;font-weight:700"></p>
+        <p id="resUnlock" style="color:var(--ok);font-weight:600"></p>
+        <div class="row" style="justify-content:center;margin-top:14px">
+          <button id="retryBtn" class="btn-primary">Jugar de nuevo</button>
+          <button id="resHomeBtn" class="btn-ghost">Inicio</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Ruta raw de tu repositorio en GitHub
+    const GITHUB_BASE_URL = "https://raw.githubusercontent.com/Riddesign91/visto/main/";
+
+    // Lista depurada de rincones únicos y no genéricos
+    const ITEMS = [
+      // Nivel 1 - Imprescindibles
+      { file: "puerta-del-sol-madrid.jpg", answer: "Puerta del Sol", aliases: ["sol", "km 0"], zone: "Centro", metro: "Sol", fact: "Aquí se encuentra el kilómetro cero de las carreteras radiales de España." },
+      { file: "plaza-mayor.jpg", answer: "Plaza Mayor", aliases: [], zone: "Centro", metro: "Sol / Ópera", fact: "Diseñada en el siglo XVII, ha sido mercado, escenario de fiestas reales y corridas de toros." },
+      { file: "puerta-de-alcala.jpg", answer: "Puerta de Alcalá", aliases: ["alcala"], zone: "Retiro", metro: "Retiro", fact: "Inaugurada en 1778, fue el primer arco de triunfo construido en Europa tras la caída del Imperio romano." },
+      { file: "cibeles.jpg", answer: "Fuente de Cibeles", aliases: ["cibeles", "plaza de cibeles"], zone: "Centro / Retiro", metro: "Banco de España", fact: "Representa a la diosa romana Cibeles sobre un carro tirado por leones." },
+      { file: "fuente-neptuno-madrid.jpg", answer: "Fuente de Neptuno", aliases: ["neptuno", "plaza de canovas del castillo"], zone: "Centro", metro: "Banco de España", fact: "Obra neoclásica donde el Atlético de Madrid celebra sus títulos." },
+      { file: "gran-via-madrid.jpg", answer: "Gran Vía", aliases: [], zone: "Centro", metro: "Gran Vía / Callao", fact: "Comenzó a construirse en 1910 para conectar el barrio de Salamanca con Argüelles." },
+      { file: "templo-debod-dia.jpg", answer: "Templo de Debod", aliases: ["debod"], zone: "Moncloa-Aravaca", metro: "Plaza de España", fact: "Es un templo egipcio original del siglo II a. C. donado a España en 1968." },
+      { file: "palacio-real-dia.jpg", answer: "Palacio Real", aliases: ["palacio real de madrid", "palacio de oriente"], zone: "Centro", metro: "Ópera", fact: "Es el palacio real más grande de Europa Occidental en extensión." },
+      { file: "catedral-almudena.jpg", answer: "Catedral de la Almudena", aliases: ["la almudena", "almudena"], zone: "Centro", metro: "Ópera", fact: "Fue consagrada por el papa Juan Pablo II en 1993." },
+      { file: "estacion-atocha.jpg", answer: "Estación de Atocha", aliases: ["atocha"], zone: "Arganzuela", metro: "Atocha", fact: "Inaugurada en 1851, es la estación ferroviaria más grande de España." },
+
+      // Nivel 2 - Iconos y parques
+      { file: "palacio-cristal-retiro.jpg", answer: "Palacio de Cristal", aliases: ["palacio de cristal del retiro"], zone: "Retiro", metro: "Retiro / Ibiza", fact: "Construido en 1887 para la Exposición de las Islas Filipinas." },
+      { file: "estanque-retiro.jpg", answer: "Estanque del Retiro", aliases: ["estanque grande del retiro", "el retiro", "parque del retiro"], zone: "Retiro", metro: "Retiro", fact: "Está presidido por el monumento a Alfonso XII, inaugurado en 1922." },
+      { file: "plaza-espana-cervantes.jpg", answer: "Plaza de España", aliases: ["monumento a cervantes"], zone: "Centro / Moncloa", metro: "Plaza de España", fact: "El monumento central muestra a Don Quijote y Sancho Panza frente a Cervantes." },
+      { file: "plaza-de-callao.jpg", answer: "Plaza de Callao", aliases: ["callao", "cines callao"], zone: "Centro", metro: "Callao", fact: "El edificio Carrión y su mítico cartel de Schweppes son parte de su silueta clásica." },
+      { file: "vistas-edificio-metropolis.jpg", answer: "Edificio Metrópolis", aliases: ["metropolis"], zone: "Centro", metro: "Banco de España / Sevilla", fact: "Su cúpula está coronada por una Victoria alada de bronce." },
+      { file: "ayuntamiento-madrid-espana.jpg", answer: "Palacio de Cibeles", aliases: ["ayuntamiento de madrid", "edificio de correos", "palacio de comunicaciones"], zone: "Retiro", metro: "Banco de España", fact: "Antigua sede de Correos y Telégrafos, hoy alberga el Ayuntamiento de Madrid." },
+      { file: "fachada-congreso-diputados.jpg", answer: "Congreso de los Diputados", aliases: ["congreso"], zone: "Centro", metro: "Sevilla / Banco de España", fact: "Sus famosos leones, Daoiz y Velarde, se fundieron con el bronce de cañones capturados." },
+      { file: "las-ventas.jpg", answer: "Plaza de Toros de Las Ventas", aliases: ["las ventas"], zone: "Salamanca", metro: "Ventas", fact: "De estilo neomudéjar, es la plaza de toros más grande de España." },
+      { file: "torres-kio.jpg", answer: "Torres KIO", aliases: ["puerta de europa"], zone: "Chamartín / Tetuán", metro: "Plaza de Castilla", fact: "Fueron los primeros rascacielos inclinados del mundo, con 15 grados de inclinación." },
+      { file: "el-rastro-madrid.jpg", answer: "El Rastro", aliases: ["rastro"], zone: "Centro (Embajadores)", metro: "La Latina / Tirso de Molina", fact: "Es el mercadillo al aire libre más antiguo y famoso de Madrid." },
+
+      // Nivel 3 - Plazas, teatros y cultura
+      { file: "teatro-real-madrid-min.jpg", answer: "Teatro Real", aliases: ["opera de madrid", "opera"], zone: "Centro", metro: "Ópera", fact: "Fue inaugurado por la reina Isabel II en 1850." },
+      { file: "plaza-oriente.jpg", answer: "Plaza de Oriente", aliases: [], zone: "Centro", metro: "Ópera", fact: "Está rodeada por 20 estatuas de reyes españoles pensadas originalmente para la cornisa del Palacio Real." },
+      { file: "plaza-santa-ana.jpg", answer: "Plaza de Santa Ana", aliases: ["santa ana"], zone: "Centro (Huertas)", metro: "Sevilla / Antón Martín", fact: "En ella se encuentran el Teatro Español y estatuas de Lorca y Calderón de la Barca." },
+      { file: "circulo-bellas-artes-terraza.jpg", answer: "Círculo de Bellas Artes", aliases: ["azotea del circulo", "circulo bellas artes"], zone: "Centro", metro: "Banco de España / Sevilla", fact: "Desde su azotea se obtiene una de las vistas panorámicas más icónicas de la ciudad." },
+      { file: "jardin-botanico-madrid.jpg", answer: "Real Jardín Botánico", aliases: ["jardin botanico"], zone: "Retiro", metro: "Atocha", fact: "Fue fundado en 1755 por el rey Fernando VI." },
+      { file: "museo-arqueologico-nacional.jpg", answer: "Museo Arqueológico Nacional", aliases: ["museo arqueologico", "man"], zone: "Salamanca", metro: "Serrano / Colón", fact: "Alberga piezas como la Dama de Elche y una réplica de la cueva de Altamira." },
+      { file: "museo-naval.jpg", answer: "Museo Naval", aliases: [], zone: "Retiro", metro: "Banco de España", fact: "Conserva el célebre mapa de Juan de la Cosa, la primera representación conservada de América." },
+      { file: "centro-conde-duque.jpg", answer: "Centro Cultural Conde Duque", aliases: ["conde duque", "patio conde duque"], zone: "Centro", metro: "Ventura Rodríguez / Noviciado", fact: "Antiguo cuartel de la Guardia de Corps construido en el siglo XVIII." },
+      { file: "filmoteca-dore.jpg", answer: "Cine Doré", aliases: ["filmoteca", "filmoteca espanola"], zone: "Centro", metro: "Antón Martín", fact: "Es la sala de proyecciones de la Filmoteca Española desde 1989." },
+      { file: "palacio-velasquez-retiro.jpg", answer: "Palacio de Velázquez", aliases: [], zone: "Retiro", metro: "Retiro / Ibiza", fact: "Diseñado por Ricardo Velázquez Bosco en 1883 para la Exposición Nacional de Minería." },
+
+      // Nivel 4 - Zonas verdes, río y barrios
+      { file: "jardines-sabatini.jpg", answer: "Jardines de Sabatini", aliases: ["sabatini"], zone: "Centro", metro: "Ópera / Plaza de España", fact: "Ocupan el lugar donde antiguamente estaban las caballerizas reales." },
+      { file: "campo-del-moro.jpg", answer: "Campo del Moro", aliases: ["jardines del campo del moro"], zone: "Centro", metro: "Príncipe Pío", fact: "Debe su nombre al campamento que el caudillo almorávide Ali ben Yusuf instaló allí en el siglo XII." },
+      { file: "madrid-rio.jpg", answer: "Madrid Río", aliases: ["parque madrid rio", "puente madrid rio"], zone: "Arganzuela / Latina / Carabanchel", metro: "Príncipe Pío / Pirámides", fact: "Surgió tras el soterramiento de la M-30 a su paso por el río Manzanares." },
+      { file: "casa-campo-madrid.jpg", answer: "Casa de Campo", aliases: ["lago de la casa de campo"], zone: "Moncloa-Aravaca", metro: "Lago / Batán / Casa de Campo", fact: "Con más de 1.500 hectáreas, es el mayor parque público de Madrid." },
+      { file: "teleferico-casa-campo-madrid.jpg", answer: "Teleférico de Madrid", aliases: ["teleferico"], zone: "Moncloa-Aravaca", metro: "Argüelles", fact: "Conecta el paseo del Pintor Rosales con la Casa de Campo." },
+      { file: "parque-capricho.jpg", answer: "Parque de El Capricho", aliases: ["el capricho", "parque capricho"], zone: "Barajas", metro: "El Capricho", fact: "Mandado construir por los duques de Osuna en 1784, incluye un búnker de la Guerra Civil." },
+      { file: "parque-oeste.jpg", answer: "Parque del Oeste", aliases: ["rosaleda parque del oeste"], zone: "Moncloa-Aravaca", metro: "Moncloa / Príncipe Pío", fact: "Alberga una famosa rosaleda que celebra cada año un concurso internacional de rosas." },
+      { file: "bunker-parque-oeste.jpg", answer: "Búnker del Parque del Oeste", aliases: ["bunker", "bunkers parque oeste"], zone: "Moncloa-Aravaca", metro: "Moncloa", fact: "Restos de fortificaciones de la Guerra Civil española conservados en el parque." },
+      { file: "barrio-la-latina.jpg", answer: "La Latina", aliases: ["barrio de la latina"], zone: "Centro", metro: "La Latina", fact: "Uno de los barrios más antiguos de Madrid, famoso por sus plazas y bares de tapas." },
+      { file: "chueca.jpg", answer: "Chueca", aliases: ["calles de chueca", "plaza de chueca"], zone: "Centro", metro: "Chueca", fact: "Debe su nombre a la plaza dedicada al compositor de zarzuela Federico Chueca." },
+
+      // Nivel 5 - Avanzado y curiosidades
+      { file: "anden-cero-chamberi.jpg", answer: "Andén 0 de Chamberí", aliases: ["estacion de chamberi", "anden cero", "chamberi"], zone: "Chamberí", metro: "Iglesia / Bilbao", fact: "Estación fantasma de la línea 1 cerrada en 1966 y conservada hoy como museo." },
+      { file: "estacion-chamartin.jpg", answer: "Estación de Chamartín", aliases: ["chamartin"], zone: "Chamartín", metro: "Chamartín", fact: "Una de las principales cabeceras ferroviarias de alta velocidad del norte." },
+      { file: "museo-ferrocarril-misterio.jpg", answer: "Museo del Ferrocarril", aliases: ["estacion de delicias"], zone: "Arganzuela", metro: "Delicias", fact: "Ubicado en la histórica estación de Delicias, inaugurada en 1880." },
+      { file: "palacio-el-pardo.jpg", answer: "Palacio de El Pardo", aliases: ["el pardo"], zone: "Fuencarral-El Pardo", metro: "Moncloa (bus)", fact: "Residencia oficial de los jefes de Estado extranjeros en visita a España." },
+      { file: "monasterio-encarnacion.jpg", answer: "Real Monasterio de la Encarnación", aliases: ["monasterio de la encarnacion"], zone: "Centro", metro: "Ópera", fact: "Convento agustino fundado en 1611 por la reina Margarita de Austria." },
+      { file: "monumento-plaza-colon.jpg", answer: "Plaza de Colón", aliases: ["monumento a colon", "jardines del descubrimiento"], zone: "Salamanca / Centro", metro: "Colón", fact: "En ella ondea una de las banderas de España más grandes del mundo." },
+      { file: "torres-colon.jpg", answer: "Torres de Colón", aliases: [], zone: "Chamberí", metro: "Colón", fact: "Se construyeron de arriba abajo, colgando las plantas de una estructura central." },
+      { file: "torres-cristal-espacio.jpg", answer: "Cuatro Torres", aliases: ["torre de cristal", "torre espacio", "torre caja madrid"], zone: "Fuencarral-El Pardo", metro: "Begoña", fact: "Es el complejo de rascacielos más alto de España." },
+      { file: "compania-asturiana-minas.jpg", answer: "Compañía Asturiana de Minas", aliases: ["real compania asturiana de minas"], zone: "Centro", metro: "Plaza de España", fact: "Joyita arquitectónica del siglo XIX con impresionantes detalles en zinc y pizarra." },
+      { file: "coraje-corazon-wanda-metropolitano.jpg", answer: "Estadio Metropolitano", aliases: ["wanda metropolitano", "civitas metropolitano", "riyadh air metropolitano", "metropolitano"], zone: "San Blas-Canillejas", metro: "Estadio Metropolitano", fact: "El estadio del Atlético de Madrid, inaugurado en su nueva etapa en 2017." }
+    ];
+
+    // Estado y utilidades
+    const PER_LEVEL = 10;
+    const TOTAL_LEVELS = Math.ceil(ITEMS.length / PER_LEVEL);
+    let soundOn = true;
+    let state = {
+      mode: "level",
+      level: 1,
+      queue: [],
+      idx: 0,
+      score: 0,
+      correct: 0,
+      lives: 3,
+      hintsUsed: 0,
+      timerId: null,
+      timeLeft: 20,
+      maxTime: 20,
+      answered: false
+    };
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function beep(freq, dur, type = "sine") {
+      if (!soundOn) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function normalize(str) {
+      return str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/^(calle de la |calle del |calle de |calle |c\/ |plaza de la |plaza del |plaza de |plaza |puerta de la |puerta del |puerta de |parque de el |parque del |parque de |estacion de |estacion |fuente de |fuente |palacio de |palacio |museo del |museo de |museo |la |el |los |las )/g, "")
+        .replace(/[^a-z0-9\s]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      const dp = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function checkMatch(input, item) {
+      const u = normalize(input);
+      if (!u) return { ok: false, typo: false };
+      const candidates = [item.answer, ...(item.aliases || [])].map(normalize);
+      for (const c of candidates) {
+        if (u === c) return { ok: true, typo: false };
+        if (c.length >= 5 && levenshtein(u, c) <= 1) return { ok: true, typo: true };
+        if (c.length >= 10 && levenshtein(u, c) <= 2) return { ok: true, typo: true };
+      }
+      return { ok: false, typo: false };
+    }
+
+    function getUnlocked() {
+      return parseInt(localStorage.getItem("visto_unlocked") || "1", 10);
+    }
+    function setUnlocked(lvl) {
+      if (lvl > getUnlocked()) localStorage.setItem("visto_unlocked", String(lvl));
+    }
+
+    const $ = id => document.getElementById(id);
+
+    function renderLevels() {
+      const unlocked = getUnlocked();
+      $("totalStats").textContent = `${Math.min(unlocked, TOTAL_LEVELS)} / ${TOTAL_LEVELS} desbloqueados`;
+      const grid = $("levelsGrid");
+      grid.innerHTML = "";
+      for (let i = 1; i <= TOTAL_LEVELS; i++) {
+        const btn = document.createElement("button");
+        const isOpen = i <= unlocked;
+        btn.className = "level-btn " + (isOpen ? "unlocked" : "locked");
+        btn.innerHTML = `${isOpen ? "📍" : "🔒"} <strong>Nivel ${i}</strong><br><small class="muted">${PER_LEVEL} retos</small>`;
+        btn.disabled = !isOpen;
+        btn.onclick = () => startLevel(i);
+        grid.appendChild(btn);
+      }
+    }
+
+    function showScreen(id) {
+      ["homeScreen", "gameScreen", "resultScreen"].forEach(s => $(s).classList.add("hidden"));
+      $(id).classList.remove("hidden");
+    }
+
+    function startLevel(lvl) {
+      const start = (lvl - 1) * PER_LEVEL;
+      state = {
+        mode: "level",
+        level: lvl,
+        queue: ITEMS.slice(start, start + PER_LEVEL),
+        idx: 0,
+        score: 0,
+        correct: 0,
+        lives: 3,
+        hintsUsed: 0,
+        timerId: null,
+        maxTime: 25,
+        timeLeft: 25,
+        answered: false
+      };
+      $("hudLives").classList.add("hidden");
+      showScreen("gameScreen");
+      loadRound();
+    }
+
+    function startSurvival() {
+      const shuffled = [...ITEMS].sort(() => Math.random() - 0.5);
+      state = {
+        mode: "survival",
+        level: 0,
+        queue: shuffled,
+        idx: 0,
+        score: 0,
+        correct: 0,
+        lives: 3,
+        hintsUsed: 0,
+        timerId: null,
+        maxTime: 20,
+        timeLeft: 20,
+        answered: false
+      };
+      $("hudLives").classList.remove("hidden");
+      showScreen("gameScreen");
+      loadRound();
+    }
+
+    function getVisualFilter(step) {
+      const diff = $("difficultySelect").value;
+      const baseBlur = diff === "easy" ? 2 : diff === "normal" ? 8 : 14;
+      const baseScale = diff === "hard" ? 1.45 : diff === "normal" ? 1.15 : 1.0;
+      const blur = Math.max(0, baseBlur - step * 3.5);
+      const scale = Math.max(1, baseScale - step * 0.15);
+      return `blur(${blur}px) scale(${scale})`;
+    }
+
+    function loadRound() {
+      clearInterval(state.timerId);
+      const item = state.queue[state.idx];
+      if (!item) return finishGame();
+
+      state.answered = false;
+      state.hintsUsed = 0;
+
+      $("hudLevel").textContent = state.mode === "survival" ? "Súper Racha" : `Nivel ${state.level}`;
+      $("hudProgress").textContent = `${state.idx + 1} / ${state.queue.length}`;
+      $("hudScore").textContent = `${state.score} pts`;
+      $("hudLives").textContent = "❤️".repeat(Math.max(0, state.lives));
+
+      const img = $("challengeImg");
+      img.src = GITHUB_BASE_URL + encodeURIComponent(item.file);
+      img.style.filter = getVisualFilter(0).split(" scale")[0];
+      img.style.transform = getVisualFilter(0).match(/scale\([^)]+\)/)[0];
+      img.onerror = () => {
+        img.src = `data:image/svg+xml,${encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500">
+            <rect width="100%" height="100%" fill="#1e293b"/>
+            <text x="50%" y="46%" fill="#e11d48" font-size="38" font-family="sans-serif" font-weight="bold" text-anchor="middle">Visto!</text>
+            <text x="50%" y="56%" fill="#94a3b8" font-size="20" font-family="sans-serif" text-anchor="middle">No se pudo cargar: ${item.file}</text>
+          </svg>`
+        )}`;
+      };
+
+      $("answerInput").value = "";
+      $("answerInput").disabled = false;
+      $("answerInput").focus();
+      $("checkBtn").disabled = false;
+      $("hintDisplay").classList.add("hidden");
+      $("feedbackBox").classList.add("hidden");
+
+      const useTimer = $("timerToggle").checked;
+      $("timerWrap").classList.toggle("hidden", !useTimer);
+      if (useTimer) {
+        state.timeLeft = state.maxTime;
+        updateTimerBar();
+        state.timerId = setInterval(() => {
+          state.timeLeft -= 0.2;
+          updateTimerBar();
+          if (state.timeLeft > 0 && state.timeLeft < 5 && Math.abs(state.timeLeft % 1) < 0.2) {
+            beep(660, 0.06, "triangle");
+          }
+          if (state.timeLeft <= 0) {
+            clearInterval(state.timerId);
+            resolveRound(false, false, true);
+          }
+        }, 200);
+      }
+    }
+
+    function updateTimerBar() {
+      const pct = Math.max(0, (state.timeLeft / state.maxTime) * 100);
+      const bar = $("timerBar");
+      bar.style.width = pct + "%";
+      bar.style.background = pct > 50 ? "var(--ok)" : pct > 25 ? "var(--warn)" : "var(--bad)";
+    }
+
+    function showHint(n) {
+      if (state.answered) return;
+      const item = state.queue[state.idx];
+      state.hintsUsed = Math.max(state.hintsUsed, n);
+      const img = $("challengeImg");
+      const f = getVisualFilter(n);
+      img.style.filter = f.split(" scale")[0];
+      img.style.transform = f.match(/scale\([^)]+\)/)[0];
+
+      const box = $("hintDisplay");
+      box.classList.remove("hidden");
+      if (n === 1) box.textContent = `📍 Zona / Distrito: ${item.zone}`;
+      if (n === 2) box.textContent = `🚇 Metro cercano: ${item.metro}`;
+      if (n === 3) {
+        const initials = item.answer.split(" ").map(w => w[0] + ".".repeat(Math.min(3, w.length - 1))).join(" ");
+        box.textContent = `🔤 Iniciales: ${initials}`;
+      }
+    }
+
+    function resolveRound(ok, typo = false, timeout = false) {
+      if (state.answered) return;
+      state.answered = true;
+      clearInterval(state.timerId);
+
+      const item = state.queue[state.idx];
+      $("challengeImg").style.filter = "blur(0px)";
+      $("challengeImg").style.transform = "scale(1)";
+      $("answerInput").disabled = true;
+      $("checkBtn").disabled = true;
+
+      const fb = $("feedbackBox");
+      fb.className = "feedback " + (ok ? "ok" : "bad");
+      fb.classList.remove("hidden");
+
+      if (ok) {
+        const speedBonus = $("timerToggle").checked ? Math.round(state.timeLeft * 5) : 0;
+        const pts = Math.max(50, 150 + speedBonus - state.hintsUsed * 30);
+        state.score += pts;
+        state.correct++;
+        $("hudScore").textContent = `${state.score} pts`;
+        $("feedbackText").innerHTML = `✅ <strong>¡Visto! Es ${item.answer}.</strong> ${typo ? "(¡Casi! Corregimos una pequeña errata)" : ""} +${pts} pts`;
+        beep(587.33, 0.12);
+        setTimeout(() => beep(880, 0.18), 100);
+      } else {
+        if (state.mode === "survival") {
+          state.lives--;
+          $("hudLives").textContent = "❤️".repeat(Math.max(0, state.lives));
+        }
+        $("feedbackText").innerHTML = `${timeout ? "⏰ ¡Tiempo agotado!" : "❌ No era eso."} La respuesta era <strong>${item.answer}</strong>.`;
+        beep(220, 0.25, "sawtooth");
+      }
+
+      $("feedbackFact").textContent = `💡 ¿Sabías que...? ${item.fact}`;
+      $("mapsLink").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.answer + " Madrid")}`;
+    }
+
+    function finishGame() {
+      clearInterval(state.timerId);
+      showScreen("resultScreen");
+      $("resSummary").textContent = `Aciertos: ${state.correct} / ${state.queue.length} · Puntuación: ${state.score} pts`;
+      if (state.mode === "level" && state.correct >= 6 && state.level < TOTAL_LEVELS) {
+        setUnlocked(state.level + 1);
+        $("resUnlock").textContent = `🎉 ¡Has desbloqueado el Nivel ${state.level + 1}!`;
+      } else {
+        $("resUnlock").textContent = "";
+      }
+      renderLevels();
+    }
+
+    // Eventos
+    $("checkBtn").onclick = () => {
+      const res = checkMatch($("answerInput").value, state.queue[state.idx]);
+      if (res.ok) resolveRound(true, res.typo, false);
+      else resolveRound(false, false, false);
+    };
+    $("answerInput").addEventListener("keydown", e => {
+      if (e.key === "Enter" && !state.answered) $("checkBtn").click();
+      else if (e.key === "Enter" && state.answered) $("nextBtn").click();
+    });
+    $("skipBtn").onclick = () => resolveRound(false, false, false);
+    $("nextBtn").onclick = () => {
+      if (state.mode === "survival" && state.lives <= 0) return finishGame();
+      state.idx++;
+      if (state.idx >= state.queue.length) finishGame();
+      else loadRound();
+    };
+    $("hint1Btn").onclick = () => showHint(1);
+    $("hint2Btn").onclick = () => showHint(2);
+    $("hint3Btn").onclick = () => showHint(3);
+    $("survivalBtn").onclick = startSurvival;
+    $("backHomeBtn").onclick = () => { clearInterval(state.timerId); renderLevels(); showScreen("homeScreen"); };
+    $("resHomeBtn").onclick = () => { renderLevels(); showScreen("homeScreen"); };
+    $("retryBtn").onclick = () => state.mode === "survival" ? startSurvival() : startLevel(state.level);
+    $("soundBtn").onclick = () => { soundOn = !soundOn; $("soundBtn").textContent = soundOn ? "🔊" : "🔇"; };
+    $("themeBtn").onclick = () => {
+      document.body.classList.toggle("dark");
+      $("themeBtn").textContent = document.body.classList.contains("dark") ? "☀️" : "🌙";
+    };
+    $("duelBtn").onclick = () => {
+      const url = `${location.origin}${location.pathname}?duel=${Math.floor(Math.random() * 99999)}`;
+      navigator.clipboard?.writeText(url);
+      $("duelMsg").textContent = `Enlace de duelo copiado: ${url}`;
+    };
+
+    // Estado de red & Offline Cache
+    function updateNetBadge() {
+      const b = $("netBadge");
+      if (navigator.onLine) {
+        b.textContent = "Online";
+        b.className = "badge online";
+      } else {
+        b.textContent = "Offline (Metro)";
+        b.className = "badge offline";
+      }
+    }
+    window.addEventListener("online", updateNetBadge);
+    window.addEventListener("offline", updateNetBadge);
+    updateNetBadge();
+
+    const CACHE_NAME = "visto-offline-v1";
+    $("cacheBtn").onclick = async () => {
+      if (!("caches" in window)) {
+        $("cacheStatus").textContent = "Tu navegador no soporta Cache API.";
+        return;
+      }
+      $("cacheProgressWrap").classList.remove("hidden");
+      const cache = await caches.open(CACHE_NAME);
+      let done = 0;
+      for (const item of ITEMS) {
+        try {
+          await cache.add(GITHUB_BASE_URL + encodeURIComponent(item.file));
+        } catch (e) {}
+        done++;
+        $("cacheProgress").style.width = `${Math.round((done / ITEMS.length) * 100)}%`;
+      }
+      $("cacheStatus").textContent = `✅ Caché offline lista (${done} imágenes procesadas).`;
+    };
+    $("clearCacheBtn").onclick = async () => {
+      if ("caches" in window) await caches.delete(CACHE_NAME);
+      if ("serviceWorker" in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        for (const r of regs) await r.unregister();
+      }
+      $("cacheProgressWrap").classList.add("hidden");
+      $("cacheProgress").style.width = "0%";
+      $("cacheStatus").textContent = "Caché y Service Worker eliminados.";
+    };
+
+    renderLevels();
+  </script>
+</body>
+</html>
