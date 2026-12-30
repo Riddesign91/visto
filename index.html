@@ -5,109 +5,258 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Visto! — Adivina el rincón de Madrid</title>
   <meta name="theme-color" content="#e11d48" />
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/Riddesign91/visto/main/IconoV.png" />
   <link rel="manifest" href="data:application/manifest+json,{&quot;name&quot;:&quot;Visto!&quot;,&quot;short_name&quot;:&quot;Visto!&quot;,&quot;start_url&quot;:&quot;.&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;#0f172a&quot;,&quot;theme_color&quot;:&quot;#e11d48&quot;}" />
   <style>
     :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
+      --bg-grad: radial-gradient(circle at 10% 10%, #ffe4e6 0%, #f8fafc 45%, #e0e7ff 100%);
+      --card: rgba(255, 255, 255, 0.88);
+      --card-solid: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
       --primary: #e11d48;
-      --primary-hover: #be123c;
-      --border: #e2e8f0;
+      --primary-grad: linear-gradient(135deg, #f43f5e, #e11d48, #be123c);
+      --gold: #f59e0b;
+      --gold-bg: rgba(245, 158, 11, 0.14);
+      --border: rgba(148, 163, 184, 0.28);
       --ok: #10b981;
       --warn: #f59e0b;
       --bad: #ef4444;
+      --shadow: 0 18px 40px -15px rgba(15, 23, 42, 0.14);
     }
     body.dark {
-      --bg: #0f172a;
-      --card: #1e293b;
+      --bg-grad: radial-gradient(circle at 15% 15%, #312e81 0%, #0f172a 50%, #1e1b4b 100%);
+      --card: rgba(30, 41, 59, 0.82);
+      --card-solid: #1e293b;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --border: #334155;
+      --border: rgba(148, 163, 184, 0.18);
+      --gold-bg: rgba(245, 158, 11, 0.18);
+      --shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.55);
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     body {
       margin: 0;
-      background: var(--bg);
+      background: var(--bg-grad);
+      background-attachment: fixed;
       color: var(--text);
       display: flex;
       justify-content: center;
       min-height: 100vh;
-      padding: 16px;
-      transition: background 0.2s, color 0.2s;
+      padding: 18px 14px 40px;
+      transition: color 0.25s;
     }
-    .app { width: 100%; max-width: 680px; }
+    .app { width: 100%; max-width: 720px; }
+
+    /* Cabecera */
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding: 10px 14px;
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
     }
-    .brand { font-size: 1.7rem; font-weight: 900; letter-spacing: -0.5px; color: var(--primary); }
-    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      object-fit: cover;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35);
+      background: var(--primary-grad);
+      flex-shrink: 0;
+    }
+    .brand {
+      font-size: 1.55rem;
+      font-weight: 900;
+      letter-spacing: -0.6px;
+      background: var(--primary-grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1;
+    }
+    .brand-sub { font-size: 0.72rem; color: var(--muted); font-weight: 600; display: block; margin-top: 2px; }
+    .header-actions { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+
+    .coin-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--gold-bg);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #b45309;
+      font-weight: 800;
+      font-size: 0.9rem;
+      transition: transform 0.2s;
+    }
+    body.dark .coin-pill { color: #fcd34d; }
+    .coin-pill.pop { transform: scale(1.18); }
+
     .badge {
-      font-size: 0.75rem;
-      padding: 4px 10px;
+      font-size: 0.72rem;
+      padding: 5px 10px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--card);
-      font-weight: 600;
+      background: var(--card-solid);
+      font-weight: 700;
     }
     .badge.online { color: var(--ok); }
     .badge.offline { color: var(--warn); }
+
+    /* Botones */
     button {
       cursor: pointer;
       border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      transition: 0.15s;
+      border-radius: 12px;
+      padding: 10px 15px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      transition: transform 0.12s, box-shadow 0.2s, opacity 0.2s, border-color 0.2s;
     }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    .icon-btn {
+      padding: 7px 10px;
+      background: var(--card-solid);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .btn-primary {
+      background: var(--primary-grad);
+      color: #fff;
+      box-shadow: 0 8px 20px -6px rgba(225, 29, 72, 0.55);
+    }
+    .btn-primary:hover { box-shadow: 0 10px 24px -6px rgba(225, 29, 72, 0.72); }
     .btn-ghost {
-      background: var(--card);
+      background: var(--card-solid);
       color: var(--text);
       border: 1px solid var(--border);
     }
-    .btn-ghost:hover { border-color: var(--primary); }
+    .btn-ghost:hover:not(:disabled) { border-color: var(--primary); }
+
+    /* Tarjetas */
     .card {
       background: var(--card);
+      backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: var(--shadow);
       margin-bottom: 16px;
     }
+    .hero-card {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .hero-logo {
+      width: 78px;
+      height: 78px;
+      border-radius: 20px;
+      object-fit: cover;
+      box-shadow: 0 12px 26px -8px rgba(225, 29, 72, 0.45);
+      background: var(--primary-grad);
+      flex-shrink: 0;
+    }
+    .hero-text { flex: 1; min-width: 220px; }
+    .hero-text h1 { margin: 0 0 6px; font-size: 1.5rem; letter-spacing: -0.4px; }
+    .hero-text p { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
+
     .hidden { display: none !important; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .select-box {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card-solid);
+      color: var(--text);
+      font-weight: 600;
+      margin-top: 5px;
+    }
+
     .levels-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
-      gap: 8px;
-      margin-top: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
     }
     .level-btn {
-      padding: 12px 8px;
+      padding: 14px 10px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--bg);
+      border-radius: 16px;
+      background: var(--card-solid);
       color: var(--text);
       text-align: center;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.04);
     }
-    .level-btn.unlocked:hover { border-color: var(--primary); }
+    .level-btn.unlocked:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -8px rgba(225, 29, 72, 0.35);
+    }
     .level-btn.locked { opacity: 0.45; cursor: not-allowed; }
+    .level-num { font-size: 1.25rem; display: block; margin-bottom: 4px; }
+
+    /* Juego */
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .hud-chip {
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+    }
+    .timer-bar-bg {
+      width: 100%;
+      height: 9px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: var(--ok);
+      transition: width 0.2s linear, background 0.2s;
+      border-radius: 999px;
+    }
     .img-wrap {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 10;
       overflow: hidden;
-      border-radius: 12px;
+      border-radius: 18px;
       background: #0f172a;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.35);
     }
     .img-wrap img {
       width: 100%;
@@ -115,120 +264,173 @@
       object-fit: cover;
       transition: filter 0.35s ease, transform 0.35s ease;
     }
-    .hud {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.9rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-    .timer-bar-bg {
-      width: 100%;
-      height: 8px;
-      background: var(--border);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 12px;
-    }
-    .timer-bar {
-      height: 100%;
-      width: 100%;
-      background: var(--ok);
-      transition: width 0.2s linear, background 0.2s;
-    }
+    .input-row { display: flex; gap: 8px; margin-bottom: 12px; }
     input[type="text"] {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 10px;
+      flex: 1;
+      padding: 13px 15px;
+      border-radius: 12px;
       border: 2px solid var(--border);
-      background: var(--bg);
+      background: var(--card-solid);
       color: var(--text);
       font-size: 1rem;
+      font-weight: 600;
       outline: none;
+      transition: border-color 0.2s;
     }
     input[type="text"]:focus { border-color: var(--primary); }
-    .input-row { display: flex; gap: 8px; margin-bottom: 10px; }
-    .hints { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
-    .hint-box {
-      font-size: 0.85rem;
-      color: var(--muted);
-      background: var(--bg);
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px dashed var(--border);
-      margin-top: 8px;
-    }
-    .feedback {
-      margin-top: 12px;
-      padding: 12px;
+
+    /* Pistas de pago */
+    .hints { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .hint-btn {
+      font-size: 0.8rem;
+      padding: 7px 11px;
       border-radius: 10px;
-      font-size: 0.92rem;
+      background: var(--card-solid);
+      color: var(--text);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hint-btn:hover:not(:disabled) { border-color: var(--gold); }
+    .hint-btn.bought {
+      border-color: var(--ok);
+      background: rgba(16, 185, 129, 0.12);
+    }
+    .cost-tag {
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--gold-bg);
+      color: #b45309;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+    body.dark .cost-tag { color: #fcd34d; }
+    .hint-box {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--card-solid);
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px dashed var(--gold);
+      margin-top: 10px;
+    }
+    .shake { animation: shake 0.35s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 0.94rem;
     }
     .feedback.ok { background: rgba(16, 185, 129, 0.14); border: 1px solid var(--ok); }
     .feedback.bad { background: rgba(239, 68, 68, 0.14); border: 1px solid var(--bad); }
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .progress-bar-bg {
       width: 100%;
-      height: 6px;
+      height: 7px;
       background: var(--border);
       border-radius: 999px;
       overflow: hidden;
-      margin-top: 8px;
+      margin-top: 10px;
     }
-    .progress-bar { height: 100%; width: 0%; background: var(--primary); transition: width 0.2s; }
+    .progress-bar { height: 100%; width: 0%; background: var(--primary-grad); transition: width 0.2s; }
     small.muted { color: var(--muted); }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .stat-box {
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 8px;
+    }
+    .stat-val { font-size: 1.4rem; font-weight: 900; color: var(--primary); }
+    .stat-label { font-size: 0.75rem; color: var(--muted); font-weight: 700; margin-top: 2px; }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
-      <div class="brand">Visto!</div>
+      <div class="brand-wrap" id="logoHome">
+        <img id="headerIcon" class="brand-icon" alt="Visto!" />
+        <div>
+          <div class="brand">Visto!</div>
+          <span class="brand-sub">Rincones de Madrid</span>
+        </div>
+      </div>
       <div class="header-actions">
+        <span id="coinsPill" class="coin-pill" title="Monedas para comprar pistas">🪙 <span id="coinsCount">50</span></span>
         <span id="netBadge" class="badge online">Online</span>
-        <button id="soundBtn" class="btn-ghost" title="Sonido">🔊</button>
-        <button id="themeBtn" class="btn-ghost" title="Modo oscuro">🌙</button>
+        <button id="soundBtn" class="icon-btn" title="Sonido">🔊</button>
+        <button id="themeBtn" class="icon-btn" title="Modo oscuro">🌙</button>
       </div>
     </header>
 
     <!-- PANTALLA DE INICIO -->
     <section id="homeScreen">
       <div class="card">
-        <h2 style="margin-top:0">Adivina el rincón de Madrid</h2>
-        <p style="margin-top:0;color:var(--muted);font-size:0.92rem">
-          Escribe el nombre del lugar sin opciones múltiples. Se aceptan variantes como
-          <em>"fuencarral"</em>, <em>"calle fuencarral"</em> o <em>"calle de fuencarral"</em>.
-        </p>
+        <div class="hero-card">
+          <img id="heroIcon" class="hero-logo" alt="Icono Visto!" />
+          <div class="hero-text">
+            <h1>¿Cuánto conoces Madrid?</h1>
+            <p>
+              Escribe el lugar sin opciones múltiples (valen variantes como <em>"fuencarral"</em> o <em>"calle de fuencarral"</em>).
+              <strong>Gana monedas 🪙 al acertar</strong> y úsalas para desbloquear pistas cuando te atasques.
+            </p>
+          </div>
+        </div>
 
-        <div class="grid-2" style="margin-bottom:12px">
+        <hr style="border:none;border-top:1px solid var(--border);margin:18px 0" />
+
+        <div class="grid-2" style="margin-bottom:14px">
           <div>
-            <label style="font-size:0.85rem;font-weight:700">Dificultad</label>
-            <select id="difficultySelect" style="width:100%;padding:9px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);margin-top:4px">
-              <option value="easy">Fácil (sin zoom, poco desenfoque)</option>
+            <label style="font-size:0.82rem;font-weight:800;color:var(--muted)">DIFICULTAD</label>
+            <select id="difficultySelect" class="select-box">
+              <option value="easy">Fácil (poco desenfoque)</option>
               <option value="normal" selected>Normal (desenfoque medio)</option>
               <option value="hard">Difícil (zoom + desenfoque alto)</option>
             </select>
           </div>
-          <div style="display:flex;align-items:flex-end;gap:8px">
-            <label style="display:flex;align-items:center;gap:6px;font-size:0.9rem;cursor:pointer">
-              <input type="checkbox" id="timerToggle" checked /> Con temporizador
+          <div style="display:flex;align-items:flex-end;padding-bottom:6px">
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.92rem;font-weight:700;cursor:pointer">
+              <input type="checkbox" id="timerToggle" checked style="width:17px;height:17px;accent-color:#e11d48" />
+              Modo con temporizador
             </label>
           </div>
         </div>
 
         <div class="row">
-          <button id="survivalBtn" class="btn-primary">Modo Súper Racha (3 vidas)</button>
-          <button id="duelBtn" class="btn-ghost">Crear Duelo 1v1</button>
+          <button id="survivalBtn" class="btn-primary">🔥 Súper Racha (3 vidas)</button>
+          <button id="duelBtn" class="btn-ghost">⚔️ Crear Duelo 1v1</button>
         </div>
-        <div id="duelMsg" style="margin-top:8px;font-size:0.85rem;color:var(--ok)"></div>
+        <div id="duelMsg" style="margin-top:8px;font-size:0.84rem;font-weight:600;color:var(--ok)"></div>
+      </div>
+
+      <!-- NIVELES -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">
+          <strong>🗺️ Niveles (6/10 para desbloquear el siguiente)</strong>
+          <small class="muted" id="totalStats">1 / 5 desbloqueados</small>
+        </div>
+        <div id="levelsGrid" class="levels-grid"></div>
       </div>
 
       <!-- MODO OFFLINE -->
       <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
           <div>
-            <strong>Modo Offline (para el Metro)</strong><br />
-            <small class="muted" id="cacheStatus">Sin caché descargada todavía.</small>
+            <strong>🚇 Modo Offline (para el Metro)</strong><br />
+            <small class="muted" id="cacheStatus">Descarga las imágenes para jugar sin cobertura.</small>
           </div>
           <div class="row">
             <button id="cacheBtn" class="btn-ghost">Descargar caché</button>
@@ -239,25 +441,16 @@
           <div class="progress-bar" id="cacheProgress"></div>
         </div>
       </div>
-
-      <!-- NIVELES -->
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <strong>Niveles (necesitas 6/10 para desbloquear)</strong>
-          <small class="muted" id="totalStats">0 desbloqueados</small>
-        </div>
-        <div id="levelsGrid" class="levels-grid"></div>
-      </div>
     </section>
 
     <!-- PANTALLA DE JUEGO -->
     <section id="gameScreen" class="hidden">
       <div class="card">
         <div class="hud">
-          <span id="hudLevel">Nivel 1</span>
-          <span id="hudProgress">1 / 10</span>
-          <span id="hudScore">0 pts</span>
-          <span id="hudLives" class="hidden">❤️❤️❤️</span>
+          <span class="hud-chip" id="hudLevel">Nivel 1</span>
+          <span class="hud-chip" id="hudProgress">1 / 10</span>
+          <span class="hud-chip" id="hudScore">0 pts</span>
+          <span class="hud-chip hidden" id="hudLives">❤️❤️❤️</span>
         </div>
 
         <div class="timer-bar-bg" id="timerWrap">
@@ -269,23 +462,23 @@
         </div>
 
         <div class="input-row">
-          <input type="text" id="answerInput" placeholder="Escribe el lugar..." autocomplete="off" />
+          <input type="text" id="answerInput" placeholder="¿Qué rincón de Madrid es?" autocomplete="off" />
           <button id="checkBtn" class="btn-primary">Comprobar</button>
         </div>
 
         <div class="hints">
-          <button id="hint1Btn" class="btn-ghost" style="font-size:0.8rem;padding:6px 10px">Pista 1: Zona</button>
-          <button id="hint2Btn" class="btn-ghost" style="font-size:0.8rem;padding:6px 10px">Pista 2: Metro</button>
-          <button id="hint3Btn" class="btn-ghost" style="font-size:0.8rem;padding:6px 10px">Pista 3: Iniciales</button>
-          <button id="skipBtn" class="btn-ghost" style="font-size:0.8rem;padding:6px 10px;margin-left:auto">Saltar</button>
+          <button id="hint1Btn" class="hint-btn">📍 Zona <span class="cost-tag">15 🪙</span></button>
+          <button id="hint2Btn" class="hint-btn">🚇 Metro <span class="cost-tag">25 🪙</span></button>
+          <button id="hint3Btn" class="hint-btn">🔤 Iniciales <span class="cost-tag">40 🪙</span></button>
+          <button id="skipBtn" class="btn-ghost" style="font-size:0.8rem;padding:7px 11px;margin-left:auto">Saltar</button>
         </div>
         <div id="hintDisplay" class="hint-box hidden"></div>
 
         <div id="feedbackBox" class="feedback hidden">
           <div id="feedbackText"></div>
-          <div id="feedbackFact" style="margin-top:6px;font-size:0.85rem;color:var(--muted)"></div>
-          <div class="row" style="margin-top:10px">
-            <a id="mapsLink" href="#" target="_blank" rel="noopener" class="btn-ghost" style="text-decoration:none;font-size:0.85rem;padding:7px 12px">Ver en Google Maps</a>
+          <div id="feedbackFact" style="margin-top:6px;font-size:0.86rem;color:var(--muted)"></div>
+          <div class="row" style="margin-top:12px">
+            <a id="mapsLink" href="#" target="_blank" rel="noopener" class="btn-ghost" style="text-decoration:none;font-size:0.84rem;padding:8px 12px">🗺️ Ver en Google Maps</a>
             <button id="nextBtn" class="btn-primary" style="margin-left:auto">Siguiente →</button>
           </div>
         </div>
@@ -297,9 +490,22 @@
     <!-- PANTALLA DE RESULTADOS -->
     <section id="resultScreen" class="hidden">
       <div class="card" style="text-align:center">
-        <h2 id="resTitle" style="margin-top:0">¡Partida terminada!</h2>
-        <p id="resSummary" style="font-size:1.1rem;font-weight:700"></p>
-        <p id="resUnlock" style="color:var(--ok);font-weight:600"></p>
+        <h2 id="resTitle" style="margin:0 0 6px;font-size:1.6rem">¡Partida terminada!</h2>
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="resHits">0/10</div>
+            <div class="stat-label">ACIERTOS</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="resPoints">0</div>
+            <div class="stat-label">PUNTOS</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" style="color:var(--gold)" id="resCoins">+0 🪙</div>
+            <div class="stat-label">MONEDAS GANADAS</div>
+          </div>
+        </div>
+        <p id="resUnlock" style="color:var(--ok);font-weight:800;min-height:22px"></p>
         <div class="row" style="justify-content:center;margin-top:14px">
           <button id="retryBtn" class="btn-primary">Jugar de nuevo</button>
           <button id="resHomeBtn" class="btn-ghost">Inicio</button>
@@ -311,6 +517,18 @@
   <script>
     // Ruta raw de tu repositorio en GitHub
     const GITHUB_BASE_URL = "https://raw.githubusercontent.com/Riddesign91/visto/main/";
+    const ICON_URL = GITHUB_BASE_URL + "IconoV.png";
+    const HINT_COSTS = { 1: 15, 2: 25, 3: 40 };
+
+    // Icono con respaldo elegante SVG si no carga
+    const fallbackIcon = "data:image/svg+xml," + encodeURIComponent(
+      `<svg xmlns='http://www.w3.org/2000/svg' width='128' height='128'><rect width='128' height='128' rx='28' fill='#e11d48'/><text x='50%' y='58%' dominant-baseline='middle' text-anchor='middle' fill='#fff' font-family='sans-serif' font-size='72' font-weight='900'>V!</text></svg>`
+    );
+    ["headerIcon", "heroIcon"].forEach(id => {
+      const el = document.getElementById(id);
+      el.src = ICON_URL;
+      el.onerror = () => { el.src = fallbackIcon; };
+    });
 
     // Lista depurada de rincones únicos y no genéricos
     const ITEMS = [
@@ -375,9 +593,10 @@
       { file: "coraje-corazon-wanda-metropolitano.jpg", answer: "Estadio Metropolitano", aliases: ["wanda metropolitano", "civitas metropolitano", "riyadh air metropolitano", "metropolitano"], zone: "San Blas-Canillejas", metro: "Estadio Metropolitano", fact: "El estadio del Atlético de Madrid, inaugurado en su nueva etapa en 2017." }
     ];
 
-    // Estado y utilidades
     const PER_LEVEL = 10;
     const TOTAL_LEVELS = Math.ceil(ITEMS.length / PER_LEVEL);
+    const $ = id => document.getElementById(id);
+
     let soundOn = true;
     let state = {
       mode: "level",
@@ -385,15 +604,42 @@
       queue: [],
       idx: 0,
       score: 0,
+      coinsEarned: 0,
       correct: 0,
+      streak: 0,
       lives: 3,
-      hintsUsed: 0,
+      boughtHints: new Set(),
       timerId: null,
-      timeLeft: 20,
-      maxTime: 20,
+      timeLeft: 25,
+      maxTime: 25,
       answered: false
     };
 
+    // Monedas persistentes (separadas de los puntos)
+    function getCoins() {
+      const val = localStorage.getItem("visto_coins");
+      if (val === null) {
+        localStorage.setItem("visto_coins", "50");
+        return 50;
+      }
+      return parseInt(val, 10) || 0;
+    }
+    function setCoins(amount, animate = false) {
+      const next = Math.max(0, amount);
+      localStorage.setItem("visto_coins", String(next));
+      $("coinsCount").textContent = String(next);
+      if (animate) {
+        const pill = $("coinsPill");
+        pill.classList.remove("pop");
+        void pill.offsetWidth;
+        pill.classList.add("pop");
+      }
+    }
+    function addCoins(delta) {
+      setCoins(getCoins() + delta, true);
+    }
+
+    // Audio
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function beep(freq, dur, type = "sine") {
       if (!soundOn) return;
@@ -454,8 +700,6 @@
       if (lvl > getUnlocked()) localStorage.setItem("visto_unlocked", String(lvl));
     }
 
-    const $ = id => document.getElementById(id);
-
     function renderLevels() {
       const unlocked = getUnlocked();
       $("totalStats").textContent = `${Math.min(unlocked, TOTAL_LEVELS)} / ${TOTAL_LEVELS} desbloqueados`;
@@ -465,7 +709,7 @@
         const btn = document.createElement("button");
         const isOpen = i <= unlocked;
         btn.className = "level-btn " + (isOpen ? "unlocked" : "locked");
-        btn.innerHTML = `${isOpen ? "📍" : "🔒"} <strong>Nivel ${i}</strong><br><small class="muted">${PER_LEVEL} retos</small>`;
+        btn.innerHTML = `<span class="level-num">${isOpen ? "📍" : "🔒"}</span><strong>Nivel ${i}</strong><br><small class="muted">${PER_LEVEL} retos</small>`;
         btn.disabled = !isOpen;
         btn.onclick = () => startLevel(i);
         grid.appendChild(btn);
@@ -485,9 +729,11 @@
         queue: ITEMS.slice(start, start + PER_LEVEL),
         idx: 0,
         score: 0,
+        coinsEarned: 0,
         correct: 0,
+        streak: 0,
         lives: 3,
-        hintsUsed: 0,
+        boughtHints: new Set(),
         timerId: null,
         maxTime: 25,
         timeLeft: 25,
@@ -506,9 +752,11 @@
         queue: shuffled,
         idx: 0,
         score: 0,
+        coinsEarned: 0,
         correct: 0,
+        streak: 0,
         lives: 3,
-        hintsUsed: 0,
+        boughtHints: new Set(),
         timerId: null,
         maxTime: 20,
         timeLeft: 20,
@@ -525,7 +773,17 @@
       const baseScale = diff === "hard" ? 1.45 : diff === "normal" ? 1.15 : 1.0;
       const blur = Math.max(0, baseBlur - step * 3.5);
       const scale = Math.max(1, baseScale - step * 0.15);
-      return `blur(${blur}px) scale(${scale})`;
+      return { blur: `blur(${blur}px)`, scale: `scale(${scale})` };
+    }
+
+    function resetHintButtons() {
+      const labels = { 1: "📍 Zona", 2: "🚇 Metro", 3: "🔤 Iniciales" };
+      [1, 2, 3].forEach(n => {
+        const b = $("hint" + n + "Btn");
+        b.classList.remove("bought", "shake");
+        b.disabled = false;
+        b.innerHTML = `${labels[n]} <span class="cost-tag">${HINT_COSTS[n]} 🪙</span>`;
+      });
     }
 
     function loadRound() {
@@ -534,17 +792,19 @@
       if (!item) return finishGame();
 
       state.answered = false;
-      state.hintsUsed = 0;
+      state.boughtHints = new Set();
+      resetHintButtons();
 
-      $("hudLevel").textContent = state.mode === "survival" ? "Súper Racha" : `Nivel ${state.level}`;
+      $("hudLevel").textContent = state.mode === "survival" ? "🔥 Súper Racha" : `Nivel ${state.level}`;
       $("hudProgress").textContent = `${state.idx + 1} / ${state.queue.length}`;
       $("hudScore").textContent = `${state.score} pts`;
       $("hudLives").textContent = "❤️".repeat(Math.max(0, state.lives));
 
       const img = $("challengeImg");
+      const f = getVisualFilter(0);
       img.src = GITHUB_BASE_URL + encodeURIComponent(item.file);
-      img.style.filter = getVisualFilter(0).split(" scale")[0];
-      img.style.transform = getVisualFilter(0).match(/scale\([^)]+\)/)[0];
+      img.style.filter = f.blur;
+      img.style.transform = f.scale;
       img.onerror = () => {
         img.src = `data:image/svg+xml,${encodeURIComponent(
           `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500">
@@ -560,6 +820,7 @@
       $("answerInput").focus();
       $("checkBtn").disabled = false;
       $("hintDisplay").classList.add("hidden");
+      $("hintDisplay").innerHTML = "";
       $("feedbackBox").classList.add("hidden");
 
       const useTimer = $("timerToggle").checked;
@@ -588,23 +849,46 @@
       bar.style.background = pct > 50 ? "var(--ok)" : pct > 25 ? "var(--warn)" : "var(--bad)";
     }
 
-    function showHint(n) {
-      if (state.answered) return;
-      const item = state.queue[state.idx];
-      state.hintsUsed = Math.max(state.hintsUsed, n);
-      const img = $("challengeImg");
-      const f = getVisualFilter(n);
-      img.style.filter = f.split(" scale")[0];
-      img.style.transform = f.match(/scale\([^)]+\)/)[0];
+    function buyHint(n) {
+      if (state.answered || state.boughtHints.has(n)) return;
+      const cost = HINT_COSTS[n];
+      const current = getCoins();
+      const btn = $("hint" + n + "Btn");
 
+      if (current < cost) {
+        btn.classList.remove("shake");
+        void btn.offsetWidth;
+        btn.classList.add("shake");
+        const box = $("hintDisplay");
+        box.classList.remove("hidden");
+        box.textContent = `🪙 Necesitas ${cost} monedas para esta pista (tienes ${current}). ¡Acierta lugares para ganar más!`;
+        beep(180, 0.18, "sawtooth");
+        return;
+      }
+
+      addCoins(-cost);
+      state.boughtHints.add(n);
+      beep(780, 0.09, "sine");
+
+      const item = state.queue[state.idx];
+      const img = $("challengeImg");
+      const f = getVisualFilter(state.boughtHints.size);
+      img.style.filter = f.blur;
+      img.style.transform = f.scale;
+
+      btn.classList.add("bought");
+      btn.innerHTML = btn.innerHTML.replace(/<span.*<\/span>/, `<span class="cost-tag">✓</span>`);
+
+      const lines = [];
+      if (state.boughtHints.has(1)) lines.push(`📍 <strong>Zona:</strong> ${item.zone}`);
+      if (state.boughtHints.has(2)) lines.push(`🚇 <strong>Metro:</strong> ${item.metro}`);
+      if (state.boughtHints.has(3)) {
+        const initials = item.answer.split(" ").map(w => w[0] + ".".repeat(Math.min(3, w.length - 1))).join(" ");
+        lines.push(`🔤 <strong>Iniciales:</strong> ${initials}`);
+      }
       const box = $("hintDisplay");
       box.classList.remove("hidden");
-      if (n === 1) box.textContent = `📍 Zona / Distrito: ${item.zone}`;
-      if (n === 2) box.textContent = `🚇 Metro cercano: ${item.metro}`;
-      if (n === 3) {
-        const initials = item.answer.split(" ").map(w => w[0] + ".".repeat(Math.min(3, w.length - 1))).join(" ");
-        box.textContent = `🔤 Iniciales: ${initials}`;
-      }
+      box.innerHTML = lines.join("<br>");
     }
 
     function resolveRound(ok, typo = false, timeout = false) {
@@ -617,21 +901,29 @@
       $("challengeImg").style.transform = "scale(1)";
       $("answerInput").disabled = true;
       $("checkBtn").disabled = true;
+      [1, 2, 3].forEach(n => ($("hint" + n + "Btn").disabled = true));
 
       const fb = $("feedbackBox");
       fb.className = "feedback " + (ok ? "ok" : "bad");
       fb.classList.remove("hidden");
 
       if (ok) {
+        state.streak++;
         const speedBonus = $("timerToggle").checked ? Math.round(state.timeLeft * 5) : 0;
-        const pts = Math.max(50, 150 + speedBonus - state.hintsUsed * 30);
+        const pts = 150 + speedBonus;
+        const coinReward = 20 + (state.streak >= 3 ? 10 : 0) + (state.boughtHints.size === 0 ? 5 : 0);
+
         state.score += pts;
+        state.coinsEarned += coinReward;
         state.correct++;
+        addCoins(coinReward);
+
         $("hudScore").textContent = `${state.score} pts`;
-        $("feedbackText").innerHTML = `✅ <strong>¡Visto! Es ${item.answer}.</strong> ${typo ? "(¡Casi! Corregimos una pequeña errata)" : ""} +${pts} pts`;
+        $("feedbackText").innerHTML = `✅ <strong>¡Visto! Es ${item.answer}.</strong> ${typo ? "(¡Casi! Corregimos una errata)" : ""}<br>⭐ <strong>+${pts} pts</strong> · 🪙 <strong>+${coinReward} monedas</strong>${state.streak >= 3 ? ` (🔥 Racha x${state.streak})` : ""}`;
         beep(587.33, 0.12);
         setTimeout(() => beep(880, 0.18), 100);
       } else {
+        state.streak = 0;
         if (state.mode === "survival") {
           state.lives--;
           $("hudLives").textContent = "❤️".repeat(Math.max(0, state.lives));
@@ -647,7 +939,10 @@
     function finishGame() {
       clearInterval(state.timerId);
       showScreen("resultScreen");
-      $("resSummary").textContent = `Aciertos: ${state.correct} / ${state.queue.length} · Puntuación: ${state.score} pts`;
+      $("resHits").textContent = `${state.correct}/${state.queue.length}`;
+      $("resPoints").textContent = state.score;
+      $("resCoins").textContent = `+${state.coinsEarned} 🪙`;
+
       if (state.mode === "level" && state.correct >= 6 && state.level < TOTAL_LEVELS) {
         setUnlocked(state.level + 1);
         $("resUnlock").textContent = `🎉 ¡Has desbloqueado el Nivel ${state.level + 1}!`;
@@ -660,8 +955,7 @@
     // Eventos
     $("checkBtn").onclick = () => {
       const res = checkMatch($("answerInput").value, state.queue[state.idx]);
-      if (res.ok) resolveRound(true, res.typo, false);
-      else resolveRound(false, false, false);
+      resolveRound(res.ok, res.typo, false);
     };
     $("answerInput").addEventListener("keydown", e => {
       if (e.key === "Enter" && !state.answered) $("checkBtn").click();
@@ -674,10 +968,11 @@
       if (state.idx >= state.queue.length) finishGame();
       else loadRound();
     };
-    $("hint1Btn").onclick = () => showHint(1);
-    $("hint2Btn").onclick = () => showHint(2);
-    $("hint3Btn").onclick = () => showHint(3);
+    $("hint1Btn").onclick = () => buyHint(1);
+    $("hint2Btn").onclick = () => buyHint(2);
+    $("hint3Btn").onclick = () => buyHint(3);
     $("survivalBtn").onclick = startSurvival;
+    $("logoHome").onclick = () => { clearInterval(state.timerId); renderLevels(); showScreen("homeScreen"); };
     $("backHomeBtn").onclick = () => { clearInterval(state.timerId); renderLevels(); showScreen("homeScreen"); };
     $("resHomeBtn").onclick = () => { renderLevels(); showScreen("homeScreen"); };
     $("retryBtn").onclick = () => state.mode === "survival" ? startSurvival() : startLevel(state.level);
@@ -689,7 +984,7 @@
     $("duelBtn").onclick = () => {
       const url = `${location.origin}${location.pathname}?duel=${Math.floor(Math.random() * 99999)}`;
       navigator.clipboard?.writeText(url);
-      $("duelMsg").textContent = `Enlace de duelo copiado: ${url}`;
+      $("duelMsg").textContent = `✅ Enlace de duelo copiado: ${url}`;
     };
 
     // Estado de red & Offline Cache
@@ -707,7 +1002,7 @@
     window.addEventListener("offline", updateNetBadge);
     updateNetBadge();
 
-    const CACHE_NAME = "visto-offline-v1";
+    const CACHE_NAME = "visto-offline-v2";
     $("cacheBtn").onclick = async () => {
       if (!("caches" in window)) {
         $("cacheStatus").textContent = "Tu navegador no soporta Cache API.";
@@ -733,9 +1028,10 @@
       }
       $("cacheProgressWrap").classList.add("hidden");
       $("cacheProgress").style.width = "0%";
-      $("cacheStatus").textContent = "Caché y Service Worker eliminados.";
+      $("cacheStatus").textContent = "Caché eliminada correctamente.";
     };
 
+    setCoins(getCoins());
     renderLevels();
   </script>
 </body>
